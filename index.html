@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark";
+    } catch {}
+  </script>
+  <title>Adatbázis rendszerek I. — Kidolgozott tételsor &amp; Gyakorló (2024 ősz)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">DB1</span>
+        <div>
+          <h1 class="site-title">Adatbázis rendszerek I.</h1>
+          <p class="site-subtitle">Miskolci Egyetem · Dr. Kovács László · 2024 őszi tételsor (78 tétel)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="progress-pill" title="Megtanult tételek aránya">
+          <span class="progress-text"><strong id="mastered-count">0</strong> / <span id="total-count">78</span> megtanult</span>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="open-settings-btn" command="show-modal" commandfor="settings-dialog" aria-label="Beállítások és vizsgainfó">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Beállítások</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mode-bar">
+      <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Tanulási módok">
+        <button type="button" role="tab" id="tab-study" aria-selected="true" focusgroupstart>
+          Kidolgozott tételek
+        </button>
+        <button type="button" role="tab" id="tab-flashcards" aria-selected="false">
+          Tanulókártyák
+        </button>
+        <button type="button" role="tab" id="tab-quiz" aria-selected="false">
+          Gyakorló kvíz
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- TAB 1: KIDOLGOZOTT TÉTELEK -->
+    <div role="tabpanel" id="panel-study" aria-labelledby="tab-study" tabindex="0">
+      <div class="panel-inner study-layout">
+        <aside class="sidebar" aria-label="Témakörök">
+          <h2 class="sidebar-heading">Témakörök</h2>
+          <nav id="group-nav" class="group-nav"></nav>
+          <div class="exam-card">
+            <h3>Vizsgainfó</h3>
+            <p><strong>Formátum:</strong> Írásbeli, majd szóbeli (ha az írásbeli sikeres).</p>
+            <p><strong>Követelmény:</strong> min. 50%.</p>
+          </div>
+        </aside>
+
+        <div class="study-content">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <label for="search-input" class="visually-hidden">Keresés a tételekben</label>
+              <input type="search" id="search-input" placeholder="Keresés számra, kulcsszóra (pl. BCNF, ROWNUM, Heath, SQLite)..." autocomplete="off">
+            </div>
+
+            <div class="filter-pills" role="group" aria-label="Állapot szerinti szűrés">
+              <button type="button" class="chip active" data-status-filter="all">Összes</button>
+              <button type="button" class="chip" data-status-filter="todo">Hátralévő</button>
+              <button type="button" class="chip" data-status-filter="review">Ismétlendő</button>
+              <button type="button" class="chip" data-status-filter="mastered">Megtanult</button>
+            </div>
+
+            <button type="button" class="btn btn-secondary" id="toggle-all-btn" commandfor="topics-accordion" command="--toggle-all" aria-expanded="false">
+              <span class="expand">Összes kinyitása</span>
+              <span class="collapse">Összes bezárása</span>
+            </button>
+          </div>
+
+          <div id="results-meta" class="results-meta" aria-live="polite"></div>
+
+          <section class="accordion" id="topics-accordion" aria-label="Kidolgozott vizsgatételek"></section>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: TANULÓKÁRTYÁK -->
+    <div role="tabpanel" id="panel-flashcards" aria-labelledby="tab-flashcards" hidden="until-found">
+      <div class="panel-inner flashcards-layout">
+        <div class="fc-controls">
+          <label class="select-label">
+            <span>Témakör:</span>
+            <select id="fc-group-select">
+              <option value="all">Összes témakör (78 kártya)</option>
+              <option value="review">Csak az Ismétlendő / Hátralévő tételek</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-secondary" id="fc-shuffle-btn">Keverés</button>
+          <span class="fc-counter" id="fc-counter">1 / 78</span>
+        </div>
+
+        <div class="fc-stage">
+          <div class="fc-card" id="fc-card" tabindex="0" role="button" aria-pressed="false" aria-label="Tanulókártya megfordítása">
+            <div class="fc-meta">
+              <span class="fc-badge" id="fc-topic-badge">1. tétel</span>
+              <span class="fc-side-label" id="fc-side-label">KÉRDÉS</span>
+            </div>
+            <div class="fc-body" id="fc-body"></div>
+            <div class="fc-hint">Kattints a kártyára vagy nyomd meg a <kbd>Space</kbd> billentyűt a megfordításhoz</div>
+          </div>
+        </div>
+
+        <div class="fc-nav">
+          <button type="button" class="btn btn-secondary" id="fc-prev-btn">← Előző</button>
+          <div class="fc-rate-group">
+            <button type="button" class="btn btn-warn" id="fc-mark-review">Ismétlendő</button>
+            <button type="button" class="btn btn-success" id="fc-mark-mastered">Tudom ✓</button>
+          </div>
+          <button type="button" class="btn btn-secondary" id="fc-next-btn">Következő →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: GYAKORLÓ KVÍZ -->
+    <div role="tabpanel" id="panel-quiz" aria-labelledby="tab-quiz" hidden="until-found">
+      <div class="panel-inner quiz-layout">
+        <div class="quiz-header-bar">
+          <label class="select-label">
+            <span>Kvíz témaköre:</span>
+            <select id="quiz-group-select">
+              <option value="all">Teljes tételsor (vegyes vizsgaszimuláció)</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-primary" id="quiz-restart-btn">Új kvíz indítása</button>
+        </div>
+
+        <div class="quiz-score-strip">
+          <span id="quiz-progress-label">Kérdés: 1 / 10</span>
+          <span id="quiz-score-label">Pontszám: 0 / 0 (0%)</span>
+        </div>
+
+        <div id="quiz-container" class="quiz-card"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- BEÁLLÍTÁSOK ÉS HALADÁS DIALOG -->
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-title">
+    <div class="dialog-header">
+      <h1 id="settings-title">Beállítások &amp; Haladás</h1>
+      <form method="dialog">
+        <button value="close" class="icon-close-btn" aria-label="Bezárás">✕</button>
+      </form>
+    </div>
+
+    <div class="dialog-body">
+      <fieldset class="setting-group">
+        <legend>Megjelenés (Téma)</legend>
+        <p class="setting-desc">Alapértelmezésben a rendszered témáját követi, de itt felülírhatod.</p>
+        <div class="theme-options" role="radiogroup" aria-label="Színséma választás">
+          <label class="theme-option">
+            <input type="radio" name="theme-pref" value="system" autofocus>
+            <span id="theme-system-label">Rendszer</span>
+          </label>
+          <label class="theme-option">
+            <input type="radio" name="theme-pref" value="light">
+            <span>Világos</span>
+          </label>
+          <label class="theme-option">
+            <input type="radio" name="theme-pref" value="dark">
+            <span>Sötét</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="setting-group">
+        <h2>Tanulási statisztika</h2>
+        <div class="stats-grid" id="stats-grid"></div>
+      </div>
+
+      <div class="setting-group">
+        <h2>Gyorsbillentyűk (Tanulókártyák)</h2>
+        <ul class="shortcuts-list">
+          <li><kbd>Space</kbd> / <kbd>Enter</kbd> — Kártya megfordítása</li>
+          <li><kbd>←</kbd> / <kbd>→</kbd> — Előző / Következő kártya</li>
+          <li><kbd>1</kbd> — Jelölés: Ismétlendő · <kbd>2</kbd> — Jelölés: Tudom</li>
+        </ul>
+      </div>
+
+      <div class="setting-group danger-zone">
+        <h2>Haladás nullázása</h2>
+        <p class="setting-desc">Törli az összes megjelölt "Tudom / Ismétlendő" állapotot a böngészőből.</p>
+        <button type="button" class="btn btn-danger" id="reset-progress-btn">Összes haladás törlése</button>
+      </div>
+    </div>
+
+    <form method="dialog" class="dialog-footer">
+      <button value="ok" class="btn btn-primary">Bezárás</button>
+    </form>
+  </dialog>
+
+  <script src="data/group1.js"></script>
+  <script src="data/group2.js"></script>
+  <script src="data/group3.js"></script>
+  <script src="data/group4.js"></script>
+  <script src="data/group5.js"></script>
+  <script src="data/group6.js"></script>
+  <script src="data/group7.js"></script>
+  <script src="data/quiz.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
